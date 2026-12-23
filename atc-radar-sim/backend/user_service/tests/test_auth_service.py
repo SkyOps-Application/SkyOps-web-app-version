@@ -176,3 +176,66 @@ class TestApiKeyRequired:
             pass
         
         assert test_function.__name__ == 'test_function'
+
+
+class TestPasswordResetToken:
+    """Tests for create_reset_token / verify_reset_token"""
+
+    def _user(self, password_hash='hashed_password'):
+        user = MagicMock()
+        user.id = '123'
+        user.password_hash = password_hash
+        return user
+
+    def _mock_lookup(self, mock_db, user):
+        session = MagicMock()
+        session.query.return_value.filter.return_value.first.return_value = user
+        mock_db.return_value = session
+
+    @patch('services.auth_service.db_session')
+    def test_valid_token_returns_user(self, mock_db):
+        from services.auth_service import create_reset_token, verify_reset_token
+
+        user = self._user()
+        self._mock_lookup(mock_db, user)
+
+        assert verify_reset_token(create_reset_token(user)) is user
+
+    @patch('services.auth_service.db_session')
+    def test_token_rejected_after_password_change(self, mock_db):
+        from services.auth_service import create_reset_token, verify_reset_token
+
+        token = create_reset_token(self._user('old_hash'))
+        self._mock_lookup(mock_db, self._user('new_hash'))
+
+        assert verify_reset_token(token) is None
+
+    @patch('services.auth_service.db_session')
+    def test_expired_token_rejected(self, mock_db):
+        from services.auth_service import create_reset_token, verify_reset_token
+
+        user = self._user()
+        self._mock_lookup(mock_db, user)
+        past = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)
+        with patch('services.auth_service.datetime') as mock_dt:
+            mock_dt.datetime.now.return_value = past
+            mock_dt.timezone = datetime.timezone
+            mock_dt.timedelta = datetime.timedelta
+            token = create_reset_token(user)
+
+        assert verify_reset_token(token) is None
+
+    def test_access_token_cannot_reset_password(self):
+        from services.auth_service import create_access_token, verify_reset_token
+
+        assert verify_reset_token(create_access_token({'sub': '123'})) is None
+
+    def test_reset_token_is_not_an_access_token(self):
+        from services.auth_service import create_reset_token, decode_token
+
+        assert 'error' in decode_token(create_reset_token(self._user()))
+
+    def test_garbage_token_rejected(self):
+        from services.auth_service import verify_reset_token
+
+        assert verify_reset_token('not-a-token') is None

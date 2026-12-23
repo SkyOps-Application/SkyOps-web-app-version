@@ -1,5 +1,6 @@
 import jwt # type: ignore
 import datetime
+import hashlib
 import os
 from typing import Optional, Callable
 from functools import wraps
@@ -10,6 +11,8 @@ from services.user_service import hash_password
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 8
+RESET_TOKEN_EXPIRE_MINUTES = 30
+RESET_TOKEN_PURPOSE = "password_reset"
 
 def authenticate_user(email: str, password: str) -> Optional[UserModel]:
     """
@@ -59,6 +62,56 @@ def decode_token(token: str) -> dict:
     except jwt.InvalidTokenError:
         return {"error": "Invalid token"}
     
+def _reset_signing_key() -> str:
+    # Sign reset tokens with a key derived from SECRET_KEY so they can never
+    # be accepted as access tokens, and access tokens can't be used to reset.
+    return hashlib.sha256(f"{SECRET_KEY}:{RESET_TOKEN_PURPOSE}".encode()).hexdigest()
+
+
+def _password_fingerprint(password_hash: str) -> str:
+    # Changes whenever the password changes, so a reset link works only once.
+    return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
+
+
+def create_reset_token(user: UserModel) -> str:
+    """
+    Create a short-lived, single-use password reset token for a user
+    """
+    now = datetime.datetime.now(datetime.timezone.utc)
+    payload = {
+        "sub": str(user.id),
+        "purpose": RESET_TOKEN_PURPOSE,
+        "pwd": _password_fingerprint(user.password_hash),
+        "iat": now,
+        "exp": now + datetime.timedelta(minutes=RESET_TOKEN_EXPIRE_MINUTES),
+    }
+    return jwt.encode(payload, _reset_signing_key(), algorithm="HS256")
+
+
+def verify_reset_token(token: str) -> Optional[UserModel]:
+    """
+    Return the user a reset token belongs to, or None if the token is invalid,
+    expired, or was already used
+    """
+    try:
+        payload = jwt.decode(token, _reset_signing_key(), algorithms=["HS256"])
+    except jwt.InvalidTokenError:
+        return None
+
+    if payload.get("purpose") != RESET_TOKEN_PURPOSE:
+        return None
+
+    db = db_session()
+    try:
+        user = db.query(UserModel).filter(UserModel.id == payload.get("sub")).first()
+    finally:
+        db.close()
+
+    if not user or payload.get("pwd") != _password_fingerprint(user.password_hash):
+        return None
+    return user
+
+
 def jwt_required(f: Callable) -> Callable:
     """
     Decorator to require a valid JWT token and set the user identity in Flask's g object

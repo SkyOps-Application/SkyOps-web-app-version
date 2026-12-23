@@ -37,7 +37,8 @@ async function processQueue() {
           await sendEmail(data.email, 'Welcome to SkyOps!', emailHtml);
         } else if (data.type === 'PASSWORD_RESET') {
           const emailHtml = await render(ResetPasswordEmail({
-            first_name: data.first_name || 'Pilot'
+            first_name: data.first_name || 'Pilot',
+            reset_token: data.reset_token
           }));
           await sendEmail(data.email, 'Reset your SkyOps Password', emailHtml);
         }

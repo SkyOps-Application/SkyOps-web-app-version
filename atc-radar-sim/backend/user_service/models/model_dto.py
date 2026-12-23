@@ -43,9 +43,7 @@ class ForgotPasswordSchema(BaseModel):
     email: str
 
 class ResetPasswordSchema(BaseModel):
-    email: str
-    first_name: str
-    last_name: str
+    token: str
     new_password: str
 
     @field_validator('new_password')
