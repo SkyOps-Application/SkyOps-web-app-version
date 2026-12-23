@@ -38,7 +38,6 @@ jobs:
 
       - name: Run ESLint (Frontend)
         run: npm run lint --workspace=frontend
-        continue-on-error: true
 
       - name: Type Check (Frontend)
         run: npm run type-check --workspace=frontend
