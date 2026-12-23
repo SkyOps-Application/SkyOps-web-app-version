@@ -18,13 +18,16 @@ import { EmailLayout } from './layout';
 
 interface ResetPasswordEmailProps {
     first_name: string;
+    reset_token: string;
 }
 
 const baseUrl = process.env.FRONTEND_URL || 'http://localhost:3001'; // Frontend URL
 
 export const ResetPasswordEmail = ({
     first_name,
+    reset_token,
 }: ResetPasswordEmailProps) => {
+    const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(reset_token)}`;
     return (
         <EmailLayout preview="Reset your SkyOps Password">
             <Section style={content}>
@@ -34,12 +37,12 @@ export const ResetPasswordEmail = ({
                     If you didn't ask for this, you can safely ignore this email.
                 </Text>
                 <Section style={btnContainer}>
-                    <Button style={button} href={`${baseUrl}/reset-password`}>
+                    <Button style={button} href={resetUrl}>
                         Reset your password
                     </Button>
                 </Section>
                 <Text style={paragraph}>
-                    Click the button above to go to the reset page.
+                    This link expires in 30 minutes and can only be used once.
                 </Text>
                 <Hr style={hr} />
                 <Text style={footer}>

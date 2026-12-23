@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { API_URL } from '@/lib/config';
 import { PageBackground } from '@/components/PageBackground';
@@ -12,9 +12,16 @@ import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 
 export default function ResetPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  // useSearchParams needs a Suspense boundary for static rendering
+  return (
+    <Suspense fallback={null}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
+}
+
+function ResetPasswordForm() {
+  const token = useSearchParams().get('token') ?? '';
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -30,6 +37,12 @@ export default function ResetPasswordPage() {
     setError('');
     setSuccess('');
     setLoading(true);
+
+    if (!token) {
+      setError('This reset link is invalid. Please request a new one.');
+      setLoading(false);
+      return;
+    }
 
     if (newPassword !== confirmPassword) {
       setError('Passwords do not match');
@@ -56,9 +69,7 @@ export default function ResetPasswordPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email,
-            first_name: firstName,
-            last_name: lastName,
+            token,
             new_password: newPassword,
           }),
         }
@@ -95,7 +106,7 @@ export default function ResetPasswordPage() {
                 Reset password
               </h1>
               <p style={{ marginTop: '12px' }} className="text-[var(--text-secondary)]">
-                Verify your identity to set a new password
+                Choose a new password for your account
               </p>
             </div>
           </div>
@@ -103,6 +114,16 @@ export default function ResetPasswordPage() {
 
           {/* Form Card */}
           <Card variant="elevated" padding="lg">
+            {!token && (
+              <div className="alert alert-error mb-6">
+                This reset link is invalid or incomplete.{' '}
+                <Link href="/forgot-password" className="underline">
+                  Request a new one
+                </Link>
+                .
+              </div>
+            )}
+
             {error && (
               <div className="alert alert-error mb-6">
                 {error}
@@ -117,49 +138,6 @@ export default function ResetPasswordPage() {
             )}
 
             <form onSubmit={handleReset}>
-              {/* Identity Section */}
-              <div style={{ marginBottom: '24px' }}>
-                <p 
-                  className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide"
-                  style={{ marginBottom: '12px' }}
-                >
-                  Verify Identity
-                </p>
-                
-                <div style={{ marginBottom: '16px' }}>
-                  <Input
-                    type="email"
-                    label="Email Address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="pilot@skyops.com"
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4" style={{ marginBottom: '24px' }}>
-                  <Input
-                    type="text"
-                    label="First Name"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="John"
-                    required
-                  />
-
-                  <Input
-                    type="text"
-                    label="Last Name"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Doe"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="divider" style={{ marginTop: '24px', marginBottom: '24px' }} />
-
               {/* Password Section */}
               <div style={{ marginBottom: '24px' }}>
                 <p 

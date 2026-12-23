@@ -2,13 +2,13 @@
 from flask import Blueprint, request, jsonify
 from pydantic import ValidationError
 from models.model_dto import LoginSchema, TokenSchema, ForgotPasswordSchema, ResetPasswordSchema
-from services.auth_service import authenticate_user, create_access_token
+from services.auth_service import authenticate_user, create_access_token, create_reset_token, verify_reset_token
 from services.user_service import get_user_by_email, update_password
 from services.redis_service import RedisService
 
 from datetime import datetime, timezone
 
-from utils.errors import UnauthorizedException, NotFoundException, ForbiddenException
+from utils.errors import UnauthorizedException, BadRequestException
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -63,7 +63,8 @@ def forgot_password():
     email_task = {
         "type": "PASSWORD_RESET",
         "email": user.email,
-        "first_name": user.first_name
+        "first_name": user.first_name,
+        "reset_token": create_reset_token(user)
     }
     redis_service.add_to_queue("notification_queue", email_task)
     
@@ -74,14 +75,10 @@ def reset_password():
     data = request.get_json() or {}
     schema = ResetPasswordSchema(**data)
     
-    user = get_user_by_email(schema.email)
+    user = verify_reset_token(schema.token)
     if not user:
-        raise NotFoundException("User not found")
-         
-    if (user.first_name.strip().lower() != schema.first_name.strip().lower() or 
-        user.last_name.strip().lower() != schema.last_name.strip().lower()):
-        raise ForbiddenException("Identity verification failed. Name does not match records.")
-        
+        raise BadRequestException("This reset link is invalid or has expired. Please request a new one.")
+
     update_password(user.id, schema.new_password)
     
     return jsonify({"message": "Password updated successfully"}), 200
