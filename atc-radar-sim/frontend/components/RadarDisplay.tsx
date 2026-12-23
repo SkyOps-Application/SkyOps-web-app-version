@@ -9,6 +9,8 @@ import { Stage, Layer, Circle, Line, Text, Group, Rect, RegularPolygon } from 'r
 import { useAircraftStore } from '@/lib/store/aircraft-store';
 import { useUIStore } from '@/lib/store/ui-store';
 import { AircraftData } from '@atc-radar-sim/shared';
+import type Konva from 'konva';
+import type { KonvaEventObject } from 'konva/lib/Node';
 import { latLngToScreen, screenToLatLng, RADAR_COLORS } from '@atc-radar-sim/shared';
 import { WAYPOINTS, ROUTES } from '@atc-radar-sim/shared/src/data/waypoints';
 import { EXERCISE_1, EXERCISE_2 } from '@atc-radar-sim/shared/src/data/exercises';
@@ -59,7 +61,7 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [zoom]);
   
-  const stageRef = useRef<any>(null);
+  const stageRef = useRef<Konva.Stage>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   
@@ -76,7 +78,7 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
   }, []);
   
   // Handle wheel zoom - slower for better control
-  const handleWheel = (e: any) => {
+  const handleWheel = (e: KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault();
     e.evt.stopPropagation();
     
@@ -87,10 +89,10 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
   };
   
   // Handle drag to pan
-  const handleMouseDown = (e: any) => {
+  const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
     if (e.evt.button === 0) { // Left click
       const stage = e.target.getStage();
-      const pointerPos = stage.getPointerPosition();
+      const pointerPos = stage?.getPointerPosition() ?? null;
       
       // If not clicking on an aircraft/waypoint, check for measurement or pan
       if (e.target === e.target.getStage() || e.target.getLayer) {
@@ -109,11 +111,11 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
     }
   };
   
-  const handleMouseMove = (e: any) => {
+  const handleMouseMove = (e: KonvaEventObject<MouseEvent>) => {
     if (isMeasuring && measurementStart) {
       // Update measurement end point
       const stage = e.target.getStage();
-      const pointerPos = stage.getPointerPosition();
+      const pointerPos = stage?.getPointerPosition() ?? null;
       setMeasurementEnd(pointerPos);
     } else if (isDragging) {
       const dx = e.evt.clientX - dragStart.x;
@@ -441,7 +443,7 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
     );
 
     // Determine colors based on state
-    const isOutOfBoundary = (ac as any).outOfBoundary || false;
+    const isOutOfBoundary = ac.outOfBoundary || false;
     const isConflict = ac.conflict || false;
     const isIdentified = ac.identified || false;
 
