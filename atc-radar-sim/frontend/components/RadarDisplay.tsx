@@ -5,7 +5,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Stage, Layer, Circle, Line, Text, Group, Rect, RegularPolygon } from 'react-konva';
+import { Stage, Layer, Line, Text, Group, Rect, RegularPolygon } from 'react-konva';
 import { useAircraftStore } from '@/lib/store/aircraft-store';
 import { useUIStore } from '@/lib/store/ui-store';
 import { AircraftData } from '@atc-radar-sim/shared';
@@ -25,7 +25,7 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
   const updateAircraft = useAircraftStore((state) => state.updateAircraft);
   
   const { radarSettings } = useUIStore();
-  const { center, zoom, showGrid, showVectors } = radarSettings;
+  const { center, zoom, showGrid } = radarSettings;
   
   // Measurement tool state
   const [measurementStart, setMeasurementStart] = useState<{ x: number; y: number } | null>(null);

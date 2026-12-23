@@ -1,10 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { GlassBackground } from '@/components/GlassBackground';
-import { GridOverlay } from '@/components/GridOverlay';
-import { Navbar } from '@/components/Navbar';
 import { API_URL } from '@/lib/config';
 import { PageBackground } from '@/components/PageBackground';
 import { Card } from '@/components/Card';
