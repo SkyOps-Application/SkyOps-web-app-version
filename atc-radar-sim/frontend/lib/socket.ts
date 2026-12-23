@@ -6,6 +6,7 @@ import { io, Socket } from 'socket.io-client';
 import { ServerToClientEvents, ClientToServerEvents } from '@atc-radar-sim/shared';
 
 import { SIMULATOR_URL } from './config';
+import { logger } from './logger';
 
 let socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
 
@@ -13,7 +14,7 @@ export function getSocket(): Socket<ServerToClientEvents, ClientToServerEvents> 
   if (!socket) {
     const url = SIMULATOR_URL;
 
-    console.log('Creating socket connection to:', url);
+    logger.debug('Creating socket connection to:', url);
 
     socket = io(url, {
       autoConnect: false,
@@ -30,11 +31,11 @@ export function getSocket(): Socket<ServerToClientEvents, ClientToServerEvents> 
 
     // Connection event handlers
     socket.on('connect', () => {
-      console.log('Connected to server - Socket ID:', socket?.id);
+      logger.debug('Connected to server - Socket ID:', socket?.id);
     });
 
     socket.on('disconnect', (reason) => {
-      console.log('Disconnected from server:', reason);
+      logger.debug('Disconnected from server:', reason);
     });
 
     socket.on('connect_error', (error) => {
@@ -53,10 +54,10 @@ export function getSocket(): Socket<ServerToClientEvents, ClientToServerEvents> 
 export function connectSocket(): void {
   const socket = getSocket();
   if (!socket.connected) {
-    console.log('🔌 Connecting socket...');
+    logger.debug('🔌 Connecting socket...');
     socket.connect();
   } else {
-    console.log('Socket already connected');
+    logger.debug('Socket already connected');
   }
 }
 
