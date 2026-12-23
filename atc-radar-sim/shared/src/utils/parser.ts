@@ -605,6 +605,8 @@ export function formatCommand(command: ParsedCommand): string {
       return `${callsign} Increase speed to ${value} knots`;
     case 'REDUCE_SPEED':
       return `${callsign} Reduce speed to ${value} knots`;
+    case 'INCREASE_MACH':
+      return `${callsign} Increase Mach number to ${value}`;
     case 'REDUCE_MACH':
       return `${callsign} Reduce Mach number to ${value}`;
     case 'MAINTAIN':
@@ -616,7 +618,7 @@ export function formatCommand(command: ParsedCommand): string {
     case 'IDENTIFY':
       return `${callsign} Identified`;
     case 'CONTACT':
-      return `${callsign} Contact ${value}`;
+      return value !== undefined ? `${callsign} Contact ${value}` : `${callsign} Contact`;
     default:
       return command.raw;
   }
