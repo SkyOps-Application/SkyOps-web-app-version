@@ -27,6 +27,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: atc-radar-sim/package-lock.json
 
       - name: Install dependencies
         run: npm install
@@ -60,6 +62,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: atc-radar-sim/package-lock.json
 
       - name: Install dependencies
         run: npm install
@@ -83,6 +87,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: atc-radar-sim/package-lock.json
 
       - name: Install dependencies
         run: npm install
@@ -109,6 +115,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: atc-radar-sim/backend/user_service/requirements.txt
 
       - name: Install dependencies
         run: |
@@ -138,6 +146,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: atc-radar-sim/package-lock.json
 
       - name: Install dependencies
         run: npm install
