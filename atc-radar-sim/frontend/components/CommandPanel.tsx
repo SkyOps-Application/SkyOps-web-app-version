@@ -191,13 +191,13 @@ export function CommandPanel() {
         {/* Voice transcript indicator */}
         {isListening && (
           <div className="mt-2 p-2 bg-blue-900 bg-opacity-30 rounded border border-blue-600 text-blue-300 text-sm">
-            🎤 Listening... Speak your command (e.g., "Victor Juliet Charlie seven niner tree descend to flight level one two zero")
+            🎤 Listening... Speak your command (e.g., &ldquo;Victor Juliet Charlie seven niner tree descend to flight level one two zero&rdquo;)
           </div>
         )}
         
         {voiceTranscript && !isListening && (
           <div className="mt-2 p-2 bg-green-900 bg-opacity-30 rounded text-green-300 text-sm">
-            Heard: "{voiceTranscript}"
+            Heard: &ldquo;{voiceTranscript}&rdquo;
           </div>
         )}
         
@@ -213,10 +213,10 @@ export function CommandPanel() {
           {voiceSupported && (
             <>
               <div className="mt-2"><strong>Voice Commands (ICAO Phonetics):</strong></div>
-              <div>Say: "Victor Juliet Charlie seven niner tree descend to flight level one two zero" → VJC793 D120</div>
-              <div>Say: "Hotel Victor November one two tree turn right heading two seven zero" → HVN123 R270</div>
-              <div>Say: "Victor November Alpha four five six increase speed to two five zero knots" → VNA456 IS250</div>
-              <div>Say: "Victor Juliet Charlie seven niner tree identified" → VJC793 ID</div>
+              <div>Say: &ldquo;Victor Juliet Charlie seven niner tree descend to flight level one two zero&rdquo; → VJC793 D120</div>
+              <div>Say: &ldquo;Hotel Victor November one two tree turn right heading two seven zero&rdquo; → HVN123 R270</div>
+              <div>Say: &ldquo;Victor November Alpha four five six increase speed to two five zero knots&rdquo; → VNA456 IS250</div>
+              <div>Say: &ldquo;Victor Juliet Charlie seven niner tree identified&rdquo; → VJC793 ID</div>
               <div className="text-yellow-300 text-xs mt-1">Numbers: 3=tree, 9=niner (ICAO standard)</div>
             </>
           )}
