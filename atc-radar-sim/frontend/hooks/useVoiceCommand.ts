@@ -3,13 +3,45 @@
  * Uses Web Speech API to recognize voice commands for ATC
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { logger } from '@/lib/logger';
 
-interface VoiceCommandResult {
-  transcript: string;
-  command: string | null;
-  confidence: number;
+// Minimal typings for the Web Speech API (not included in TypeScript's DOM lib).
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>>;
 }
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognitionLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+function getSpeechRecognition(): SpeechRecognitionConstructor | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as Window & {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+// Browser support never changes at runtime, so there is nothing to subscribe to.
+const subscribeToSupport = () => () => {};
 
 interface UseVoiceCommandOptions {
   onCommand?: (command: string) => void;
@@ -19,9 +51,13 @@ interface UseVoiceCommandOptions {
 
 export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
   const [isListening, setIsListening] = useState(false);
-  const [isSupported, setIsSupported] = useState(false);
+  const isSupported = useSyncExternalStore(
+    subscribeToSupport,
+    () => getSpeechRecognition() !== null,
+    () => false // server render: assume unsupported
+  );
   const [transcript, setTranscript] = useState('');
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const optionsRef = useRef(options);
   
   // Update options ref when they change
@@ -31,16 +67,13 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
 
   useEffect(() => {
     // Check if browser supports Web Speech API
-    const SpeechRecognition = 
-      (window as any).SpeechRecognition || 
-      (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = getSpeechRecognition();
     
-    console.log('🎤 Voice Command Hook: Checking Web Speech API support...');
-    console.log('🎤 SpeechRecognition available:', !!SpeechRecognition);
+    logger.debug('🎤 Voice Command Hook: Checking Web Speech API support...');
+    logger.debug('🎤 SpeechRecognition available:', !!SpeechRecognition);
     
     if (SpeechRecognition) {
-      setIsSupported(true);
-      console.log('Web Speech API is supported');
+      logger.debug('Web Speech API is supported');
       
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
@@ -49,25 +82,25 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        console.log('🎤 Recognition started');
+        logger.debug('🎤 Recognition started');
         setIsListening(true);
         setTranscript('');
       };
 
-      recognition.onresult = (event: any) => {
-        console.log('🎤 Recognition result received');
+      recognition.onresult = (event) => {
+        logger.debug('🎤 Recognition result received');
         const result = event.results[0][0];
         const spokenText = result.transcript;
         const confidence = result.confidence;
         
-        console.log('🎤 Transcript:', spokenText);
-        console.log('🎤 Confidence:', confidence);
+        logger.debug('🎤 Transcript:', spokenText);
+        logger.debug('🎤 Confidence:', confidence);
         
         setTranscript(spokenText);
         
         // Parse voice input to command
         const command = parseVoiceToCommand(spokenText);
-        console.log('🎤 Parsed command:', command);
+        logger.debug('🎤 Parsed command:', command);
         
         if (command && optionsRef.current.onCommand) {
           optionsRef.current.onCommand(command);
@@ -76,7 +109,7 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
         }
       };
 
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event) => {
         console.error('Recognition error:', event.error);
         setIsListening(false);
         if (optionsRef.current.onError) {
@@ -85,13 +118,12 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
       };
 
       recognition.onend = () => {
-        console.log('🎤 Recognition ended');
+        logger.debug('🎤 Recognition ended');
         setIsListening(false);
       };
 
       recognitionRef.current = recognition;
     } else {
-      setIsSupported(false);
       console.error('Web Speech API is not supported in this browser');
     }
 
@@ -99,7 +131,7 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
-        } catch (e) {
+        } catch {
           // Ignore abort errors
         }
       }
@@ -107,28 +139,29 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
   }, []);
 
   const startListening = () => {
-    console.log('🎤 startListening called');
-    console.log('🎤 recognitionRef.current:', !!recognitionRef.current);
-    console.log('🎤 isListening:', isListening);
+    logger.debug('🎤 startListening called');
+    logger.debug('🎤 recognitionRef.current:', !!recognitionRef.current);
+    logger.debug('🎤 isListening:', isListening);
     
     if (recognitionRef.current && !isListening) {
       try {
-        console.log('🎤 Attempting to start recognition...');
+        logger.debug('🎤 Attempting to start recognition...');
         recognitionRef.current.start();
-        console.log('Recognition start() called successfully');
-      } catch (error: any) {
+        logger.debug('Recognition start() called successfully');
+      } catch (error) {
+        const err = error as { name?: string; message?: string } | undefined;
         console.error('Failed to start recognition:', error);
-        console.error('Error name:', error?.name);
-        console.error('Error message:', error?.message);
+        console.error('Error name:', err?.name);
+        console.error('Error message:', err?.message);
         
         // If already started, try to stop and restart
-        if (error?.name === 'InvalidStateError') {
-          console.log('🔄 Attempting to stop and restart...');
+        if (err?.name === 'InvalidStateError') {
+          logger.debug('🔄 Attempting to stop and restart...');
           try {
-            recognitionRef.current.stop();
+            recognitionRef.current?.stop();
             setTimeout(() => {
               try {
-                recognitionRef.current.start();
+                recognitionRef.current?.start();
               } catch (e) {
                 console.error('Failed to restart:', e);
               }
@@ -146,11 +179,11 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
   };
 
   const stopListening = () => {
-    console.log('🎤 stopListening called');
+    logger.debug('🎤 stopListening called');
     if (recognitionRef.current && isListening) {
       try {
         recognitionRef.current.stop();
-        console.log('Recognition stopped');
+        logger.debug('Recognition stopped');
       } catch (error) {
         console.error('Failed to stop recognition:', error);
       }

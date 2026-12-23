@@ -5,7 +5,6 @@
 'use client';
 
 import React from 'react';
-import { useUIStore } from '@/lib/store/ui-store';
 
 export type ExerciseView = 'all' | 'exercise1' | 'exercise2';
 
