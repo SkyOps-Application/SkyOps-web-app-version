@@ -138,7 +138,7 @@ flowchart TB
    ```
 
 > [!TIP]
-> The frontend runs on `http://localhost:3001` and the simulator backend on `http://localhost:4000`.
+> The frontend runs on `http://localhost:3000` and the simulator backend on `http://localhost:4000`. (With Docker Compose the frontend is published on `http://localhost:3001`.)
 
 ### Running the User Service
 
