@@ -9,7 +9,6 @@ import Link from 'next/link';
 import { RadarDisplay } from '@/components/RadarDisplay';
 import { getSocket, connectSocket, disconnectSocket } from '@/lib/socket';
 import { useAircraftStore } from '@/lib/store/aircraft-store';
-import { useUIStore } from '@/lib/store/ui-store';
 import { audioManager } from '@/lib/audio';
 import { useVoiceCommand } from '@/hooks/useVoiceCommand';
 import { logger } from '@/lib/logger';
