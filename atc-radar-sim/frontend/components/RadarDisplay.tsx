@@ -5,9 +5,10 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Stage, Layer, Circle, Line, Text, Group, Rect, RegularPolygon } from 'react-konva';
+import { Stage, Layer, Line, Text, Group, Rect, RegularPolygon } from 'react-konva';
 import { useAircraftStore } from '@/lib/store/aircraft-store';
 import { useUIStore } from '@/lib/store/ui-store';
+import { logger } from '@/lib/logger';
 import { AircraftData } from '@atc-radar-sim/shared';
 import type Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
@@ -27,7 +28,7 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
   const updateAircraft = useAircraftStore((state) => state.updateAircraft);
   
   const { radarSettings } = useUIStore();
-  const { center, zoom, showGrid, showVectors } = radarSettings;
+  const { center, zoom, showGrid } = radarSettings;
   
   // Measurement tool state
   const [measurementStart, setMeasurementStart] = useState<{ x: number; y: number } | null>(null);
@@ -489,7 +490,7 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
           const newRotation = (currentRotation + 15) % 360;
           // If wrapped to 0, use 360 instead (avoid conflict with server's default 0)
           const finalRotation = newRotation === 0 ? 360 : newRotation;
-          console.log(`🔄 Label rotation for ${ac.callsign}: ${currentRotation}° → ${finalRotation}°`);
+          logger.debug(`🔄 Label rotation for ${ac.callsign}: ${currentRotation}° → ${finalRotation}°`);
           updateAircraft({
             ...ac,
             labelRotation: finalRotation,

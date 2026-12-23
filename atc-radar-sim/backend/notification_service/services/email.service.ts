@@ -5,12 +5,6 @@ import path from 'path';
 // Force load env from current working directory (backend/)
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
-console.log('SMTP Config:', {
-  host: process.env.SMTP_HOST,
-  user: process.env.SMTP_USER,
-  from: process.env.SMTP_FROM
-});
-
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: parseInt(process.env.SMTP_PORT || '465'),
@@ -30,7 +24,7 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
       subject,
       html,
     });
-    console.log(`[EMAIL SENT] Message ID: ${info.messageId} | From: ${from} | To: ${to}`);
+    console.log(`[EMAIL SENT] Message ID: ${info.messageId}`);
     return true;
   } catch (error) {
     console.error('[EMAIL ERROR]', error);
