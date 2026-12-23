@@ -12,6 +12,7 @@ import { useAircraftStore } from '@/lib/store/aircraft-store';
 import { useUIStore } from '@/lib/store/ui-store';
 import { audioManager } from '@/lib/audio';
 import { useVoiceCommand } from '@/hooks/useVoiceCommand';
+import { logger } from '@/lib/logger';
 
 export default function RadarPage() {
   const [dimensions, setDimensions] = useState({ width: 1200, height: 800 });
@@ -114,7 +115,7 @@ export default function RadarPage() {
     });
     
     socket.on('exercise:loaded', (data) => {
-      console.log(`Exercise ${data.exerciseId} loaded: ${data.name}`);
+      logger.debug(`Exercise ${data.exerciseId} loaded: ${data.name}`);
     });
     
     socket.on('session:event', (event) => {

@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
+import { logger } from '@/lib/logger';
 
 interface VoiceCommandResult {
   transcript: string;
@@ -35,12 +36,12 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
       (window as any).SpeechRecognition || 
       (window as any).webkitSpeechRecognition;
     
-    console.log('🎤 Voice Command Hook: Checking Web Speech API support...');
-    console.log('🎤 SpeechRecognition available:', !!SpeechRecognition);
+    logger.debug('🎤 Voice Command Hook: Checking Web Speech API support...');
+    logger.debug('🎤 SpeechRecognition available:', !!SpeechRecognition);
     
     if (SpeechRecognition) {
       setIsSupported(true);
-      console.log('Web Speech API is supported');
+      logger.debug('Web Speech API is supported');
       
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
@@ -49,25 +50,25 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        console.log('🎤 Recognition started');
+        logger.debug('🎤 Recognition started');
         setIsListening(true);
         setTranscript('');
       };
 
       recognition.onresult = (event: any) => {
-        console.log('🎤 Recognition result received');
+        logger.debug('🎤 Recognition result received');
         const result = event.results[0][0];
         const spokenText = result.transcript;
         const confidence = result.confidence;
         
-        console.log('🎤 Transcript:', spokenText);
-        console.log('🎤 Confidence:', confidence);
+        logger.debug('🎤 Transcript:', spokenText);
+        logger.debug('🎤 Confidence:', confidence);
         
         setTranscript(spokenText);
         
         // Parse voice input to command
         const command = parseVoiceToCommand(spokenText);
-        console.log('🎤 Parsed command:', command);
+        logger.debug('🎤 Parsed command:', command);
         
         if (command && optionsRef.current.onCommand) {
           optionsRef.current.onCommand(command);
@@ -85,7 +86,7 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
       };
 
       recognition.onend = () => {
-        console.log('🎤 Recognition ended');
+        logger.debug('🎤 Recognition ended');
         setIsListening(false);
       };
 
@@ -107,15 +108,15 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
   }, []);
 
   const startListening = () => {
-    console.log('🎤 startListening called');
-    console.log('🎤 recognitionRef.current:', !!recognitionRef.current);
-    console.log('🎤 isListening:', isListening);
+    logger.debug('🎤 startListening called');
+    logger.debug('🎤 recognitionRef.current:', !!recognitionRef.current);
+    logger.debug('🎤 isListening:', isListening);
     
     if (recognitionRef.current && !isListening) {
       try {
-        console.log('🎤 Attempting to start recognition...');
+        logger.debug('🎤 Attempting to start recognition...');
         recognitionRef.current.start();
-        console.log('Recognition start() called successfully');
+        logger.debug('Recognition start() called successfully');
       } catch (error: any) {
         console.error('Failed to start recognition:', error);
         console.error('Error name:', error?.name);
@@ -123,7 +124,7 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
         
         // If already started, try to stop and restart
         if (error?.name === 'InvalidStateError') {
-          console.log('🔄 Attempting to stop and restart...');
+          logger.debug('🔄 Attempting to stop and restart...');
           try {
             recognitionRef.current.stop();
             setTimeout(() => {
@@ -146,11 +147,11 @@ export function useVoiceCommand(options: UseVoiceCommandOptions = {}) {
   };
 
   const stopListening = () => {
-    console.log('🎤 stopListening called');
+    logger.debug('🎤 stopListening called');
     if (recognitionRef.current && isListening) {
       try {
         recognitionRef.current.stop();
-        console.log('Recognition stopped');
+        logger.debug('Recognition stopped');
       } catch (error) {
         console.error('Failed to stop recognition:', error);
       }
