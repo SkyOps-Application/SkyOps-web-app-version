@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SkyOps Frontend
 
-## Getting Started
+Next.js app for the SkyOps ATC radar simulator: radar display, command panel, exercises and user pages.
 
-First, run the development server:
+For full setup (all services, Docker, CI), see the [root README](../../README.md).
+
+## Run locally
+
+From `atc-radar-sim/`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build --workspace=shared   # the frontend imports the built shared package
+cp frontend/env.example frontend/.env.local
+npm run dev --workspace=frontend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs on http://localhost:3000. It expects the simulator on `:4000` and the User Service on `:5001` (see `env.example`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run from `atc-radar-sim/frontend/`:
 
-## Learn More
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (copies the built shared package first) |
+| `npm run lint` | ESLint |
+| `npm run type-check` | TypeScript, no emit |
+| `npm test` | Jest tests in `__tests__/` |
+| `npm run test:coverage` | Jest with coverage |
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | Contents |
+| --- | --- |
+| `app/` | Routes (App Router): `radar`, `exercises`, `login`, `register`, `profile`, … |
+| `components/` | UI components, including `RadarDisplay` (Konva) and `CommandPanel` |
+| `hooks/` | `useVoiceCommand` (Web Speech API) |
+| `lib/` | Config, Socket.IO client, audio, logger, Zustand stores |
+| `__tests__/` | Jest tests |
