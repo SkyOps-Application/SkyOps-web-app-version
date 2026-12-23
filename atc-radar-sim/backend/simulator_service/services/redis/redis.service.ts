@@ -39,7 +39,7 @@ class RedisService {
         return this.client;
     }
 
-    public async addToQueue(queueName: string, data: any): Promise<void> {
+    public async addToQueue(queueName: string, data: unknown): Promise<void> {
         try {
             await this.client.rpush(queueName, JSON.stringify(data));
             console.log(`Added message to queue ${queueName}`);
