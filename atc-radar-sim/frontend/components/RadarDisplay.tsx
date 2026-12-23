@@ -94,18 +94,18 @@ export function RadarDisplay({ width, height }: RadarDisplayProps) {
       const stage = e.target.getStage();
       const pointerPos = stage?.getPointerPosition() ?? null;
       
-      // If not clicking on an aircraft/waypoint, check for measurement or pan
-      if (e.target === e.target.getStage() || e.target.getLayer) {
-        if (e.evt.shiftKey) {
-          // Shift + click = start measurement
-          setMeasurementStart(pointerPos);
-          setMeasurementEnd(pointerPos);
-          setIsMeasuring(true);
-        } else {
-          // Regular click = pan
-          setIsDragging(true);
-          setDragStart({ x: e.evt.clientX, y: e.evt.clientY });
-        }
+      // Any left click on the stage starts a measurement or a pan.
+      // (The previous `|| e.target.getLayer` check was always true, since every
+      // Konva node has a getLayer method, so this keeps the existing behaviour.)
+      if (e.evt.shiftKey) {
+        // Shift + click = start measurement
+        setMeasurementStart(pointerPos);
+        setMeasurementEnd(pointerPos);
+        setIsMeasuring(true);
+      } else {
+        // Regular click = pan
+        setIsDragging(true);
+        setDragStart({ x: e.evt.clientX, y: e.evt.clientY });
       }
       e.evt.preventDefault();
     }
