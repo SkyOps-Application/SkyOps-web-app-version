@@ -5,7 +5,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { parseCommand, formatCommand } from '@atc-radar-sim/shared';
+import { parseCommand, formatCommand, SessionEvent } from '@atc-radar-sim/shared';
 import { getSocket } from '@/lib/socket';
 import { audioManager } from '@/lib/audio';
 import { useVoiceCommand } from '@/hooks/useVoiceCommand';
@@ -55,7 +55,7 @@ export function CommandPanel() {
   useEffect(() => {
     // Listen for distance results from server
     const socket = getSocket();
-    const handleDistanceResult = (event: any) => {
+    const handleDistanceResult = (event: SessionEvent) => {
       if (event.type === 'DISTANCE_RESULT') {
         setHistory((prev) => [
           {
