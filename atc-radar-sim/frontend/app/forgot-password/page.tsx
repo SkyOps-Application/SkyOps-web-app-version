@@ -2,9 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { AuroraInput } from '@/components/AuroraInput';
-import { GlassBackground } from '@/components/GlassBackground';
-import { GridOverlay } from '@/components/GridOverlay';
 import { API_URL } from '@/lib/config';
 import { PageBackground } from '@/components/PageBackground';
 import { Logo } from '@/components/Logo';

@@ -31,7 +31,7 @@ async function processQueue() {
         const message = result[1];
         const data = JSON.parse(message);
 
-        console.log('Processing job:', data);
+        console.log(`Processing job: ${data.type}`);
         if (data.type === 'WELCOME') {
           const emailHtml = await render(WelcomeEmail({ first_name: data.first_name || 'Pilot' }));
           await sendEmail(data.email, 'Welcome to SkyOps!', emailHtml);
