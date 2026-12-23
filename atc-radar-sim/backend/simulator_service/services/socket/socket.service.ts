@@ -1,6 +1,7 @@
-import { Server } from 'socket.io';
+import { Server, ServerOptions } from 'socket.io';
+import type { Server as HttpServer } from 'http';
 import { ServerToClientEvents, ClientToServerEvents } from '@atc-radar-sim/shared';
-import jwt from 'jsonwebtoken';
+import jwt, { JwtPayload, VerifyErrors } from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -29,7 +30,7 @@ class SocketService {
         return SocketService.instance;
     }
 
-    initialize(httpServer: any, options: any) {
+    initialize(httpServer: HttpServer, options?: Partial<ServerOptions>) {
         this.io = new Server(httpServer, options);
 
         // Authentication Middleware
@@ -41,13 +42,13 @@ class SocketService {
                 return next();
             }
 
-            jwt.verify(token, JWT_SECRET, (err: any, decoded: any) => {
+            jwt.verify(token, JWT_SECRET, (err: VerifyErrors | null, decoded: string | JwtPayload | undefined) => {
                 if (err) {
                     console.error('Socket Auth Error:', err.message);
                     return next(new Error('Authentication error'));
                 }
 
-                socket.userId = decoded.sub;
+                socket.userId = typeof decoded === 'object' ? decoded.sub : undefined;
                 console.log(`Socket Auth Success: User ${socket.userId} connected`);
                 next();
             });

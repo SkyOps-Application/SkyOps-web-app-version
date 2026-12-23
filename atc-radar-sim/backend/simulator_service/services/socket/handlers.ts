@@ -330,10 +330,10 @@ export function setupSocketHandlers(
             message, // Add formatted message
           });
         }
-      } catch (error: any) {
+      } catch (error) {
         socket.emit('command:error', {
           command: text,
-          error: error.message,
+          error: error instanceof Error ? error.message : String(error),
           timestamp: new Date(),
         });
       }
@@ -387,10 +387,10 @@ export function setupSocketHandlers(
             message, // Add formatted message
           });
         }
-      } catch (error: any) {
+      } catch (error) {
         socket.emit('command:error', {
           command: `${data.callsign} ${data.clearance}`,
-          error: error.message,
+          error: error instanceof Error ? error.message : String(error),
           timestamp: new Date(),
         });
       }
@@ -414,10 +414,10 @@ export function setupSocketHandlers(
           timestamp: new Date(),
           acknowledged: true,
         });
-      } catch (error: any) {
+      } catch (error) {
         socket.emit('command:error', {
           command: JSON.stringify(command),
-          error: error.message,
+          error: error instanceof Error ? error.message : String(error),
           timestamp: new Date(),
         });
       }
